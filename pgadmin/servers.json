@@ -1,0 +1,24 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "ecommerce (compose)",
+      "Group": "Servers",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "ecommercedb",
+      "Username": "postgres",
+      "SSLMode": "prefer",
+      "Comment": "Postgres running in this docker-compose stack. The first time you click Connect, pgAdmin will prompt for the password (default: Disney@1701)."
+    },
+    "2": {
+      "Name": "ecommerce (host machine)",
+      "Group": "Servers",
+      "Host": "host.docker.internal",
+      "Port": 5432,
+      "MaintenanceDB": "ecommercedb",
+      "Username": "postgres",
+      "SSLMode": "prefer",
+      "Comment": "Use this entry if you'd rather connect pgAdmin to a Postgres running directly on your laptop (outside Docker)."
+    }
+  }
+}

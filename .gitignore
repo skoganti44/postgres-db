@@ -1,0 +1,12 @@
+# Local overrides — never commit your password
+.env
+
+# pg_dump output — keep the dir tracked, ignore contents
+backups/*
+!backups/.gitkeep
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

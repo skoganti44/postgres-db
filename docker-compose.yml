@@ -1,0 +1,62 @@
+version: "3.9"
+
+# Shared Postgres + pgAdmin stack for the e-commerce platform.
+# - Postgres 16 listens on host :5432 (override with POSTGRES_HOST_PORT)
+# - pgAdmin listens on host :5050 (override with PGADMIN_HOST_PORT)
+# - On first boot, Postgres applies every *.sql in ./init/ in lexical order
+# - pgAdmin auto-registers the local server via ./pgadmin/servers.json
+#
+# Usage (PowerShell):
+#   cd postgres-db
+#   Copy-Item .env.example .env   # first time only
+#   docker compose up -d
+# Then visit http://localhost:5050  (login: admin@dhati.local / admin)
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ecommerce_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ecommercedb}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-Disney@1701}
+    ports:
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-ecommercedb}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [pg]
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: ecommerce_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@dhati.local}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
+      # Single-user, no master password prompt on every restart.
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "${PGADMIN_HOST_PORT:-5050}:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [pg]
+
+volumes:
+  pgdata:
+  pgadmin_data:
+
+networks:
+  pg:
+    name: ecommerce_pg_net
